@@ -1,5 +1,6 @@
 """A-maze-ing: Maze generator and solver with interactive visualization."""
 
+import argparse
 import sys
 import curses
 from typing import Tuple
@@ -23,11 +24,17 @@ def _validate_entry_exit(
         raise ValueError("ENTRY or EXIT is inside the 42 pattern")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Main entry point for A-maze-ing interactive maze generator."""
+    parser = argparse.ArgumentParser(description="Generate and solve a maze.")
+    parser.add_argument("config", nargs="?", default="config.txt")
+    parser.add_argument(
+        "--no-ui", action="store_true",
+        help="write the maze without launching the curses renderer",
+    )
+    args = parser.parse_args(argv)
     try:
-        config_file = sys.argv[1] if len(sys.argv) > 1 else "config.txt"
-        config = parse_file(config_file)
+        config = parse_file(args.config)
 
         maze = Maze(config.width, config.height)
         maze.generate_maze(seed=config.seed, algo=config.algo,
@@ -47,6 +54,9 @@ def main() -> None:
         except ValueError as e:
             print(f"Error: {e}")
             sys.exit(1)
+
+        if args.no_ui:
+            return
 
         curses.wrapper(
             render_maze_curses,
